@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Get Started with Gemini API JS/TS SDK</title>
+    <link rel="stylesheet" href="index.css" />
+    <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.run/@google/genai",
+    "pdfjs-dist": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.5.136/build/pdf.mjs",
+    "safevalues/dom": "https://cdn.jsdelivr.net/npm/safevalues@1.2.0/dist/mjs/dom/index.js",
+    "safevalues/": "https://esm.sh/safevalues@^1.2.0/",
+    "safevalues": "https://cdn.jsdelivr.net/npm/safevalues@1.2.0/dist/mjs/index.js",
+    "markdown-it": "https://esm.sh/markdown-it@^14.1.0",
+    "sortablejs": "https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/modular/sortable.complete.esm.js",
+    "monaco-editor/": "https://esm.sh/monaco-editor@^0.52.2/",
+    "@monaco-editor/loader": "https://esm.sh/@monaco-editor/loader@^1.5.0",
+    "monaco-editor": "https://aistudiocdn.com/monaco-editor@^0.53.0"
+  }
+}
+</script>
+
+    <link rel="stylesheet" href="/index.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="file-info">
+        <i class="fa-regular fa-file-lines"></i>
+        <span id="notebook-title">Get Started with Gemini API JS/TS SDK</span>
+      </div>
+      <nav class="menu-bar">
+        <div class="menu-item">
+          <button class="menu-button">File</button>
+          <div class="dropdown-content">
+            <button id="new-btn"><i class="fa-solid fa-file fa-fw"></i> New</button>
+            <div class="dropdown-separator"></div>
+            <button id="export-js-btn"><i class="fa-solid fa-file-code fa-fw"></i> Export as JavaScript (.js)</button>
+            <button id="export-md-btn"><i class="fa-brands fa-markdown fa-fw"></i> Export as Markdown (.md)</button>
+            <div class="dropdown-separator"></div>
+            <button id="github-btn"><i class="fa-brands fa-github fa-fw"></i> View on GitHub</button>
+          </div>
+        </div>
+        <div class="menu-item">
+          <button class="menu-button">Edit</button>
+          <div class="dropdown-content">
+            <button id="cut-cell-btn"><i class="fa-solid fa-scissors fa-fw"></i> Cut Cell</button>
+            <button id="copy-cell-btn"><i class="fa-solid fa-copy fa-fw"></i> Copy Cell</button>
+            <button id="paste-cell-btn"><i class="fa-solid fa-paste fa-fw"></i> Paste Cell</button>
+          </div>
+        </div>
+        <div class="menu-item">
+          <button class="menu-button">View</button>
+          <div class="dropdown-content">
+            <button id="toggle-fullscreen-btn"><i class="fa-solid fa-expand fa-fw"></i> Toggle Fullscreen</button>
+            <button id="toggle-line-numbers-btn"><i class="fa-solid fa-list-ol fa-fw"></i> Toggle Line Numbers</button>
+          </div>
+        </div>
+        <div class="menu-item">
+          <button class="menu-button">Insert</button>
+          <div class="dropdown-content">
+            <button id="insert-code-above-btn"><i class="fa-solid fa-arrow-up fa-fw"></i> Insert Code Above</button>
+            <button id="insert-md-above-btn"><i class="fa-solid fa-arrow-up fa-fw"></i> Insert Markdown Above</button>
+            <div class="dropdown-separator"></div>
+            <button id="insert-code-btn"><i class="fa-solid fa-arrow-down fa-fw"></i> Insert Code Below</button>
+            <button id="insert-md-btn"><i class="fa-solid fa-arrow-down fa-fw"></i> Insert Markdown Below</button>
+          </div>
+        </div>
+        <div class="menu-item">
+          <button class="menu-button">Runtime</button>
+          <div class="dropdown-content">
+            <button id="run-all-btn"><i class="fa-solid fa-forward fa-fw"></i> Run All</button>
+             <div class="dropdown-separator"></div>
+            <button id="restart-kernel-btn"><i class="fa-solid fa-arrow-rotate-right fa-fw"></i> Restart Kernel</button>
+            <button id="restart-run-all-btn"><i class="fa-solid fa-bolt fa-fw"></i> Restart & Run All</button>
+          </div>
+        </div>
+         <div class="menu-item">
+          <button class="menu-button">Tools</button>
+          <div class="dropdown-content">
+            <button id="pdf-to-audio-btn"><i class="fa-solid fa-file-audio fa-fw"></i> PDF to Audio</button>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <div id="notebook"></div>
+    <div id="pdf-to-audio-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Convert PDF to Audio</h2>
+        <p>
+          Upload a PDF, and we'll use Gemini to clean the text for a better
+          audio experience.
+        </p>
+        <div class="modal-form">
+          <label for="pdf-file-input">PDF File:</label>
+          <input type="file" id="pdf-file-input" accept="application/pdf" />
+          <label for="voice-select">Choose a voice:</label>
+          <div class="voice-selection-container">
+            <select id="voice-select"></select>
+            <button id="preview-voice-btn" title="Preview Voice"><i class="fa-solid fa-volume-high"></i></button>
+          </div>
+          <hr class="form-separator" />
+          <div class="speech-controls">
+            <div class="speech-control">
+              <label for="rate-slider">Rate:</label>
+              <input type="range" id="rate-slider" min="0.5" max="2" step="0.1" value="1" title="Adjust speech rate">
+              <span id="rate-value">1.0</span>
+            </div>
+            <div class="speech-control">
+              <label for="pitch-slider">Pitch:</label>
+              <input type="range" id="pitch-slider" min="0" max="2" step="0.1" value="1" title="Adjust speech pitch">
+              <span id="pitch-value">1.0</span>
+            </div>
+          </div>
+          <button id="process-pdf-btn" disabled>Process PDF</button>
+        </div>
+        <div id="status-container"></div>
+        <div id="audio-controls" style="display: none;">
+          <button id="play-btn"><i class="fa-solid fa-play"></i> Play</button>
+          <button id="pause-btn" style="display: none;">
+            <i class="fa-solid fa-pause"></i> Pause
+          </button>
+          <button id="resume-btn" style="display: none;">
+            <i class="fa-solid fa-play"></i> Resume
+          </button>
+          <button id="stop-btn">
+            <i class="fa-solid fa-stop"></i> Stop
+          </button>
+        </div>
+        <button id="close-modal-btn" class="close-button">&times;</button>
+      </div>
+    </div>
+    <div id="error-boundary-overlay" style="display: none;">
+      <div class="error-boundary-content">
+        <i class="fa-solid fa-circle-exclamation error-icon"></i>
+        <h2>Something went wrong</h2>
+        <p>An unexpected error occurred. Please try reloading the page.</p>
+        <button onclick="location.reload()">Reload</button>
+      </div>
+    </div>
+    <footer class="app-footer">
+      &copy; <span id="current-year"></span> Papiweb desarrollos informaticos.
+    </footer>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
